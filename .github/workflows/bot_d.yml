@@ -1,0 +1,58 @@
+name: band-bot-D
+
+on:
+  schedule:
+    # All times UTC. Decisions happen at 09:00-11:00 New York (UTC 13-16 in summer/winter) and the 12-hour exit lands at
+    # 21:00-23:00 New York (UTC 01-04), so the bot only needs to look in those two windows, every 15 minutes.
+    - cron: "2,17,32,47 13-16,1-4 * * *"
+    # backup: once an hour the rest of the day (daily status, shadow ledger, stuck-exit safety)
+    - cron: "32 0,5-12,17-23 * * *"
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "What to do"
+        type: choice
+        default: test
+        options: [test, testtrade, signal, diag, run, report, close]
+      coin:
+        description: "Which coin: all, btc, eth"
+        type: string
+        default: all
+
+permissions:
+  contents: write                 # to save state, trades and shadow files
+
+concurrency:
+  group: band-bot-D
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bot
+        env:
+          PROFILE: "D"
+          DERIBIT_CLIENT_ID: ${{ secrets.DERIBIT_CLIENT_ID_D }}
+          DERIBIT_CLIENT_SECRET: ${{ secrets.DERIBIT_CLIENT_SECRET_D }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TRADE_USD: ${{ vars.TRADE_USD }}
+          MAX_TOTAL_LOSS_USD: ${{ vars.MAX_TOTAL_LOSS_USD }}
+          MAX_ENTRY_DELAY_MIN: ${{ vars.MAX_ENTRY_DELAY_MIN }}
+          STOP_PCT: ${{ vars.STOP_PCT }}
+          TRADING_ENABLED: ${{ vars.TRADING_ENABLED_D }}
+          STRATEGIES: ${{ vars.STRATEGIES }}
+          BOT_NAME: ${{ vars.BOT_NAME_D }}
+          TEST_START: ${{ vars.TEST_START_D }}
+          BOT_COMMAND: ${{ inputs.command || 'run' }}
+          BOT_COIN: ${{ inputs.coin || 'all' }}
+        run: python3 bot.py "$BOT_COMMAND" "$BOT_COIN"
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "band-bot-D"
+          git config user.email "band-bot-D@users.noreply.github.com"
+          for f in state_D.json trades_D.csv shadow_D.csv; do if [ -f "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet || { git commit -m "band bot D state" && git pull --rebase && git push; }
