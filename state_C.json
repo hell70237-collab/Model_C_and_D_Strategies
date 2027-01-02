@@ -1,6 +1,6 @@
 {
   "last_daily": "2027-01-01",
-  "last_shadow": "2027-01-02T07:02:20.472561+00:00",
+  "last_shadow": "2027-01-02T08:02:14.330995+00:00",
   "last_weekly": "2026-12-27",
   "profile": "C",
   "shadow": {
@@ -11,7 +11,7 @@
     "btc": {
       "alerts": {},
       "closed": 0,
-      "last_checked": "2027-01-02T07:30:00+00:00",
+      "last_checked": "2027-01-02T07:45:00+00:00",
       "total_pnl": 0.0,
       "trade": null,
       "wins": 0
@@ -19,7 +19,7 @@
     "eth": {
       "alerts": {},
       "closed": 0,
-      "last_checked": "2027-01-02T07:30:00+00:00",
+      "last_checked": "2027-01-02T07:45:00+00:00",
       "total_pnl": 0.0,
       "trade": null,
       "wins": 0
